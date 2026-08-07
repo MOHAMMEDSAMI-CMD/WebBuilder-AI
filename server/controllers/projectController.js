@@ -13,12 +13,12 @@ function hashContent(content){
 export async function createProject(req, res) {
     const {prompt} = req.body;
     if(!prompt || typeof prompt !== 'string'){
-        req.status(400).json({error: "prompt is required"});
+        res.status(400).json({error: "prompt is required"});
         return;
     }
 
     if(!req.user){
-        req.status(401).json({error: "Unauthorized"});
+        res.status(401).json({error: "Unauthorized"});
         return;
     }
 
@@ -77,7 +77,7 @@ async function runBackgroundGeneration(projectId, prompt) {
                 status: "generating",
                 filesPlanned: plan.files,
                 $push: {
-                    messaages: {
+                    messages: {
                         role: "assistant",
                         content: `Planned website structure:\n${fileList}`,
                         timeStamp: new Date(),
@@ -197,7 +197,7 @@ export async function getProject(req, res) {
         currentFile: project.currentFile,
         error: project.error,
         createdAt: project.createdAt,
-        updatedt: project.updatedAt,
+        updatedAt: project.updatedAt,
     })
 
 }
