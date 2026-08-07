@@ -150,17 +150,38 @@ async function runBackgroundGeneration(projectId, prompt) {
 // GET /api/projects
 // List all projects owned by the user (summary only, no file contents).
 export async function listProjects(req, res) {
-    if(!req.user){
-        res.status(401).json({error: "Unauthorized"});
-        return;
+    try {
+        if(!req.user){
+            return res.status(401).json({
+                error: "Unauthorized"
+            });
+        }
+
+        const projects = await Project.find(
+            {owner: req.user.userId},
+            {
+                name: 1,
+                description: 1,
+                version: 1,
+                createdAt: 1,
+                updatedAt: 1
+            }
+        ).sort({updatedAt: -1});
+
+
+        res.status(200).json({
+            success: true,
+            projects
+        });
+
+    } catch(error) {
+        console.log("List projects error:", error);
+
+        res.status(500).json({
+            success:false,
+            message:error.message
+        });
     }
-
-    const projects = await Project.find(
-        {owner: req.user.userId},
-        {name: 1, description: 1, version: 1, createdAt: 1, updatedAt: 1}
-    ).sort({updatedAt: -1});
-
-    res.json(projects)
 }
 
 
